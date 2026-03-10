@@ -9,11 +9,27 @@ def play_video(video_id, quality="720", speed="1"):
     url = f"https://youtube.com/watch?v={video_id}"
 
     if is_android():
+        # Get actual stream URL using yt-dlp
+        try:
+             # get best video <= quality + best audio, outputting just the URL
+             if quality == "best":
+                 fmt = "best"
+             else:
+                 fmt = f"bestvideo[height<={quality}]+bestaudio/best"
+                 
+             result = subprocess.run(
+                 ["yt-dlp", "-f", fmt, "-g", url], 
+                 capture_output=True, text=True, check=True
+             )
+             stream_url = result.stdout.strip().split('\n')[0] # Get the first URL
+        except Exception:
+             stream_url = url # fallback to raw url if it fails
+
         # Open in Android mpv app
         subprocess.run([
             "am", "start", "--user", "0", 
             "-a", "android.intent.action.VIEW", 
-            "-d", url, 
+            "-d", stream_url, 
             "-n", "is.xyz.mpv/.MPVActivity"
         ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return
@@ -34,11 +50,20 @@ def play_audio(video_id):
     url = f"https://youtube.com/watch?v={video_id}"
 
     if is_android():
-        # Open in Android mpv app (audio mode behavior may depend on mpv settings)
+        try:
+             # get best audio only
+             result = subprocess.run(
+                 ["yt-dlp", "-f", "bestaudio", "-g", url], 
+                 capture_output=True, text=True, check=True
+             )
+             stream_url = result.stdout.strip().split('\n')[0]
+        except Exception:
+             stream_url = url
+
         subprocess.run([
             "am", "start", "--user", "0", 
             "-a", "android.intent.action.VIEW", 
-            "-d", url, 
+            "-d", stream_url, 
             "-n", "is.xyz.mpv/.MPVActivity"
         ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return
