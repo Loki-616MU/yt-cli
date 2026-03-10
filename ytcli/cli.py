@@ -3,6 +3,10 @@ import os
 import subprocess
 import webbrowser
 
+def is_android():
+    # Detect if running in Termux on Android
+    return 'PREFIX' in os.environ and 'com.termux' in os.environ['PREFIX']
+
 from ytcli.search import search_youtube
 from ytcli.player import play_video, play_audio, download_video
 from ytcli.ui import select_video
@@ -164,8 +168,15 @@ def main():
         return
 
     if action == "Open in Browser":
-
-        webbrowser.open(f"https://youtube.com/watch?v={video_id}")
+        url = f"https://youtube.com/watch?v={video_id}"
+        if is_android():
+            subprocess.run([
+                "am", "start", "--user", "0", 
+                "-a", "android.intent.action.VIEW", 
+                "-d", url
+            ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        else:
+            webbrowser.open(url)
         return
 
     # QUALITY MENU
