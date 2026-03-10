@@ -11,11 +11,12 @@ def play_video(video_id, quality="720", speed="1"):
     if is_android():
         # Get actual stream URL using yt-dlp
         try:
-             # get best video <= quality + best audio, outputting just the URL
+             # Force yt-dlp to return a single pre-merged video+audio format (b or best)
+             # If we use bestvideo+bestaudio, yt-dlp -g prints TWO URLs, and am start -d only takes one.
              if quality == "best":
-                 fmt = "best"
+                 fmt = "b"
              else:
-                 fmt = f"bestvideo[height<={quality}]+bestaudio/best"
+                 fmt = f"b[height<={quality}]/b"
                  
              result = subprocess.run(
                  ["yt-dlp", "-f", fmt, "-g", url], 
