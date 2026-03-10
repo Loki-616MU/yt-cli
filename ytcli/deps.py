@@ -40,10 +40,17 @@ def ensure_tool(tool, package):
         install_package(package)
 
 
+import os
+
+def is_android():
+    # Detect if running in Termux on Android
+    return 'PREFIX' in os.environ and 'com.termux' in os.environ['PREFIX']
+    
 def check_dependencies():
 
     ensure_tool("fzf", "fzf")
-    ensure_tool("mpv", "mpv")
+    if not is_android():
+        ensure_tool("mpv", "mpv")
     ensure_tool("jq", "jq")
 
     if shutil.which("yt-dlp") is None:
