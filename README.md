@@ -42,3 +42,10 @@ Install pipx if not installed:
 ```bash
 sudo apt install pipx
 pipx ensurepath
+```
+
+# Experience & Learning Process
+
+Building `yt-cli` has been an incredible learning experience. This project was developed in collaboration with my friend [@naveen07-c](https://github.com/naveen07-c). 
+
+Throughout the development process, we learned how to effectively integrate various powerful command-line utilities like `yt-dlp`, `fzf`, `mpv`, and `jq` into a single, cohesive, and interactive terminal application. It taught us a lot about handling Python packaging, subprocesses, parsing JSON data, and building a clean, user-friendly CLI experience.
